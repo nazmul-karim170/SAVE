@@ -25,7 +25,7 @@ SAVE edits a video from a text prompt by adapting a pre-trained text-to-image di
 
 The paper reports about 3 minutes of adaptation per video instead of about 30 minutes for full Tune-A-Video-style tuning (Table 2).
 
-**Patents.** The approach is related to two granted US patents assigned to the UCF Research Foundation: US 12,334,116 B2 (granted Jun 17, 2025) and US 12,770,656 B2 (granted Oct 20, 2026), "Image Diffusion Framework for Text-Guided Video Editing".
+**Patents.** The approach is related to two granted US patents assigned to the UCF Research Foundation: US 12,334,116 B2 (granted Jun 17, 2025) and US 12,770,656 B2 (granted Oct 20, 2026), both on image-diffusion-based text-guided video editing.
 
 ## Method
 
