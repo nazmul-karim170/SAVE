@@ -1,0 +1,45 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper below."
+title: "SAVE: Spectral-Shift-Aware Adaptation of Image Diffusion Models for Text-driven Video Editing"
+type: software
+authors:
+  - family-names: Karim
+    given-names: Nazmul
+  - family-names: Khalid
+    given-names: Umar
+  - family-names: Joneidi
+    given-names: Mohsen
+  - family-names: Chen
+    given-names: Chen
+  - family-names: Rahnavard
+    given-names: Nazanin
+repository-code: "https://github.com/nazmul-karim170/SAVE"
+url: "https://save-textguidedvideoediting.github.io/"
+license: MIT
+keywords:
+  - video editing
+  - diffusion models
+  - text-to-video
+  - parameter-efficient fine-tuning
+  - singular value decomposition
+preferred-citation:
+  type: article
+  title: "SAVE: Spectral-Shift-Aware Adaptation of Image Diffusion Models for Text-driven Video Editing"
+  authors:
+    - family-names: Karim
+      given-names: Nazmul
+    - family-names: Khalid
+      given-names: Umar
+    - family-names: Joneidi
+      given-names: Mohsen
+    - family-names: Chen
+      given-names: Chen
+    - family-names: Rahnavard
+      given-names: Nazanin
+  year: 2023
+  journal: "arXiv preprint"
+  identifiers:
+    - type: other
+      value: "arXiv:2305.18670"
+      description: arXiv identifier
+  url: "https://arxiv.org/abs/2305.18670"

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" width="1000" height="560" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+    <style>
+      .box{fill:#ffffff;stroke:#444;stroke-width:1.5}
+      .train{fill:#fde8e8;stroke:#c0392b;stroke-width:1.8}
+      .frozen{fill:#e8f0fb;stroke:#2c5aa0;stroke-width:1.5}
+      .infer{fill:#eaf6ea;stroke:#2e7d32;stroke-width:1.5}
+      .t{fill:#222}
+      .s{fill:#555;font-size:12px}
+      .h{font-weight:bold;font-size:16px;fill:#222}
+      .ln{stroke:#444;stroke-width:1.5;fill:none;marker-end:url(#a)}
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1000" height="560" fill="#ffffff"/>
+
+  <!-- Stage 1 -->
+  <text x="20" y="30" class="h">1. Inflate SD v1.5 into a video UNet (as in Tune-A-Video)</text>
+  <rect x="20" y="45" width="200" height="60" rx="8" class="frozen"/>
+  <text x="120" y="70" text-anchor="middle" class="t">Stable Diffusion v1.5</text>
+  <text x="120" y="90" text-anchor="middle" class="s">2D UNet, VAE, CLIP text enc.</text>
+  <path d="M220,75 L280,75" class="ln"/>
+  <rect x="280" y="45" width="420" height="60" rx="8" class="frozen"/>
+  <text x="490" y="68" text-anchor="middle" class="t">Inflated 3D UNet (UNet3DConditionModel.from_pretrained_2d)</text>
+  <text x="490" y="88" text-anchor="middle" class="s">2D conv → pseudo-3D conv · self-attn → cross-frame attn · + new temporal attn</text>
+
+  <!-- Stage 2 -->
+  <text x="20" y="145" class="h">2. Spectral-shift fine-tuning on the single input video (X, P)</text>
+  <rect x="20" y="160" width="220" height="110" rx="8" class="frozen"/>
+  <text x="130" y="185" text-anchor="middle" class="t">Query weights W<tspan baseline-shift="sub" font-size="10">Q</tspan> of</text>
+  <text x="130" y="205" text-anchor="middle" class="t">attn1 (frame) and</text>
+  <text x="130" y="225" text-anchor="middle" class="t">attn2 (cross) layers</text>
+  <text x="130" y="252" text-anchor="middle" class="s">all other weights frozen</text>
+  <path d="M240,215 L290,215" class="ln"/>
+  <rect x="290" y="160" width="200" height="110" rx="8" class="box"/>
+  <text x="390" y="190" text-anchor="middle" class="t">SVD (once, frozen)</text>
+  <text x="390" y="218" text-anchor="middle" class="t">W<tspan baseline-shift="sub" font-size="10">Q</tspan> = U Σ V<tspan baseline-shift="super" font-size="10">T</tspan></text>
+  <text x="390" y="245" text-anchor="middle" class="s">U, V frozen; Σ = diag(σ)</text>
+  <path d="M490,215 L540,215" class="ln"/>
+  <rect x="540" y="160" width="220" height="110" rx="8" class="train"/>
+  <text x="650" y="185" text-anchor="middle" class="t">Trainable spectral shift δ</text>
+  <text x="650" y="212" text-anchor="middle" class="t">Ŵ<tspan baseline-shift="sub" font-size="10">Q</tspan> = U·diag(ReLU(σ + δ))·V<tspan baseline-shift="super" font-size="10">T</tspan></text>
+  <text x="650" y="238" text-anchor="middle" class="s">δ initialised to 0</text>
+  <text x="650" y="256" text-anchor="middle" class="s">(SVDLinear in video_utils/models/save.py)</text>
+  <path d="M760,215 L800,215" class="ln"/>
+  <rect x="800" y="160" width="180" height="110" rx="8" class="box"/>
+  <text x="890" y="185" text-anchor="middle" class="t">Loss</text>
+  <text x="890" y="210" text-anchor="middle" class="t">‖ε − ε<tspan baseline-shift="sub" font-size="10">θδ</tspan>(z<tspan baseline-shift="sub" font-size="10">t</tspan>, t, p)‖²</text>
+  <text x="890" y="235" text-anchor="middle" class="t">+ λ Σ<tspan baseline-shift="sub" font-size="10">i</tspan> δ<tspan baseline-shift="sub" font-size="10">i</tspan><tspan baseline-shift="super" font-size="10">T</tspan> Σ<tspan baseline-shift="sub" font-size="10">i</tspan> δ<tspan baseline-shift="sub" font-size="10">i</tspan></text>
+  <text x="890" y="258" text-anchor="middle" class="s">λ = 1e-3 (spectral-shift reg.)</text>
+  <text x="500" y="295" text-anchor="middle" class="s">The regularizer penalises shifts of large singular values more than small ones, so the adapter learns fine detail while keeping the main spectrum.</text>
+  <text x="500" y="313" text-anchor="middle" class="s">Code note: temporal-attention modules (attn_temp / norm_temp) are also optimised by Edit_Video_SAVE.py.</text>
+
+  <!-- Stage 3 -->
+  <text x="20" y="355" class="h">3. Editing by DDIM inversion + text-guided DDIM sampling</text>
+  <rect x="20" y="375" width="170" height="80" rx="8" class="box"/>
+  <text x="105" y="405" text-anchor="middle" class="t">Input video X</text>
+  <text x="105" y="425" text-anchor="middle" class="s">24 frames, 512×512</text>
+  <path d="M190,415 L230,415" class="ln"/>
+  <rect x="230" y="375" width="170" height="80" rx="8" class="frozen"/>
+  <text x="315" y="405" text-anchor="middle" class="t">VAE encode → z<tspan baseline-shift="sub" font-size="10">0</tspan></text>
+  <text x="315" y="425" text-anchor="middle" class="s">(frozen)</text>
+  <path d="M400,415 L440,415" class="ln"/>
+  <rect x="440" y="375" width="190" height="80" rx="8" class="infer"/>
+  <text x="535" y="402" text-anchor="middle" class="t">DDIM inversion</text>
+  <text x="535" y="422" text-anchor="middle" class="s">50 steps, empty prompt</text>
+  <text x="535" y="440" text-anchor="middle" class="s">→ z<tspan baseline-shift="sub" font-size="10">T</tspan></text>
+  <path d="M630,415 L670,415" class="ln"/>
+  <rect x="670" y="375" width="190" height="80" rx="8" class="infer"/>
+  <text x="765" y="398" text-anchor="middle" class="t">DDIM sampling with</text>
+  <text x="765" y="418" text-anchor="middle" class="t">edit prompt P*</text>
+  <text x="765" y="440" text-anchor="middle" class="s">50 steps, CFG 7.5, tuned UNet</text>
+  <path d="M860,415 L900,415" class="ln"/>
+  <rect x="900" y="375" width="80" height="80" rx="8" class="box"/>
+  <text x="940" y="410" text-anchor="middle" class="t">Edited</text>
+  <text x="940" y="430" text-anchor="middle" class="t">video</text>
+
+  <!-- legend -->
+  <rect x="20" y="500" width="18" height="14" class="frozen"/><text x="45" y="512" class="s">frozen</text>
+  <rect x="110" y="500" width="18" height="14" class="train"/><text x="135" y="512" class="s">trainable (spectral shifts δ)</text>
+  <rect x="320" y="500" width="18" height="14" class="infer"/><text x="345" y="512" class="s">inference / editing</text>
+  <text x="980" y="540" text-anchor="end" class="s">Settings shown are those in configs/*.yaml and Edit_Video_SAVE.py</text>
+</svg>
