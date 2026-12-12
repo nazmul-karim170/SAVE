@@ -17,7 +17,6 @@ from diffusers.utils.import_utils import is_xformers_available
 from diffusers.models.attention import CrossAttention as CrossAttention_dim #, FeedForward, AdaLayerNorm
 from .cross_attention import CrossAttention, FeedForward, AdaLayerNorm
 from einops import rearrange, repeat
-import xformers
 
 @dataclass
 class Transformer3DModelOutput(BaseOutput):
@@ -273,6 +272,8 @@ class BasicTransformerBlock(nn.Module):
 
 
 class FrameAttention(CrossAttention):
+    _use_memory_efficient_attention_xformers = False
+
     # def forward(self, hidden_states, encoder_hidden_states=None, attention_mask=None, video_length=None):
     #     batch_size, sequence_length, _ = hidden_states.shape
     #
@@ -373,7 +374,7 @@ class FrameAttention(CrossAttention):
 
                 ## If SVD is applied ##
     def forward(self, hidden_states, encoder_hidden_states=None, attention_mask=None, video_length=None):
-        batch_size, sequence_length, _ = hidden_states.shape
+        batch_size, _, _ = hidden_states.shape
 
         encoder_hidden_states = encoder_hidden_states
 
@@ -381,7 +382,6 @@ class FrameAttention(CrossAttention):
             hidden_states = self.group_norm(hidden_states.transpose(1, 2)).transpose(1, 2)
 
         query = self.to_q(hidden_states)
-        dim = query.shape[-1]
         query = self.reshape_heads_to_batch_dim(query)
 
         if self.added_kv_proj_dim is not None:
@@ -443,9 +443,14 @@ class FrameAttention(CrossAttention):
         # print("Key Size:",key.size())
 
         if attention_mask is not None:
-            if attention_mask.shape[-1] != query.shape[1]:
-                target_length = query.shape[1]
-                attention_mask = F.pad(attention_mask, (0, target_length), value=0.0)
+            if attention_mask.ndim == 2:
+                attention_mask = attention_mask.unsqueeze(1)
+            missing = key.shape[1] - attention_mask.shape[-1]
+            if missing < 0:
+                raise ValueError("Attention mask is longer than the frame-attention key sequence")
+            if missing:
+                attention_mask = F.pad(attention_mask, (0, missing), value=0.0)
+            if attention_mask.shape[0] == batch_size:
                 attention_mask = attention_mask.repeat_interleave(self.heads, dim=0)
 
         # attention, what we cannot get enough of
@@ -455,11 +460,16 @@ class FrameAttention(CrossAttention):
 
             # Some versions of xformers return output in fp32, cast it back to the dtype of the input
             hidden_states = hidden_states.to(query.dtype)
+        elif self.upcast_attention or self.upcast_softmax:
+            hidden_states = torch.bmm(self.get_attention_scores(query, key, attention_mask), value)
         else:
-            if self._slice_size is None or query.shape[0] // self._slice_size == 1:
-                hidden_states = self._attention(query, key, value, attention_mask)
-            else:
-                hidden_states = self._sliced_attention(query, key, value, sequence_length, dim, attention_mask)
+            shape = (batch_size, self.heads)
+            if attention_mask is not None and attention_mask.shape[0] != 1:
+                attention_mask = attention_mask.unflatten(0, shape)
+            hidden_states = F.scaled_dot_product_attention(
+                query.unflatten(0, shape), key.unflatten(0, shape), value.unflatten(0, shape),
+                attn_mask=attention_mask, scale=self.scale,
+            ).flatten(0, 1)
 
         hidden_states = self.reshape_batch_dim_to_heads(hidden_states)
         # linear proj
