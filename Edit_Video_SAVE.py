@@ -377,9 +377,12 @@ def main(
                                 num_inv_steps=validation_data.num_inv_steps, prompt="")[-1].to(weight_dtype)
                             torch.save(ddim_inv_latent, inv_latents_path)
 
+                        sampling = dict(validation_data)
+                        if ddim_inv_latent is not None:
+                            sampling["video_length"] = ddim_inv_latent.shape[2]
                         for idx, prompt in enumerate(validation_data.prompts):
                             sample = validation_pipeline(prompt, generator=generator, latents=ddim_inv_latent,
-                                                         **validation_data).videos
+                                                         **sampling).videos
                             filename = re.sub(r"[\\/:\x00-\x1f]+", "-", prompt).strip(" .")
                             filename = filename.encode("utf-8")[:180].decode("utf-8", errors="ignore") or f"edit-{idx + 1}"
                             save_videos_grid(sample, f"{output_dir}/samples/sample-{global_step}/{filename}.gif")
