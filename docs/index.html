@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare original and edited clips in the SAVE playground.">
+  <title>SAVE Playground</title>
+  <link rel="stylesheet" href="playground.css">
+  <script src="playground.js" defer></script>
+</head>
+<body class="save">
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./">SAVE<span> / Playground</span></a>
+      <nav aria-label="Project links">
+        <a href="https://arxiv.org/abs/2305.18670">Paper</a>
+        <a href="https://github.com/nazmul-karim170/SAVE">GitHub</a>
+        <a class="run-link" href="https://github.com/nazmul-karim170/SAVE#generate-an-edit">Run locally ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro" aria-labelledby="heading">
+      <h1 id="heading">Explore text-guided video edits</h1>
+      <p class="intro-copy">Choose a published SAVE edit and compare both clips at the same moment.</p>
+    </section>
+
+    <section class="workspace" aria-label="Editing playground">
+      <aside class="library">
+        <h2>Examples</h2>
+        <div class="examples" id="examples"></div>
+      </aside>
+
+      <div class="stage">
+        <div class="stage-heading">
+          <div>
+            <h2 id="scene-title">Loading examples</h2>
+            <p id="scene-source"></p>
+          </div>
+          <label id="camera-field" hidden>View <select id="camera"></select></label>
+        </div>
+
+        <section class="prompt-panel" aria-label="Example prompts">
+          <div id="edits" class="edits"></div>
+          <p id="prompt"></p>
+        </section>
+
+        <div class="comparison">
+          <figure>
+            <figcaption>Original</figcaption>
+            <video id="original" aria-label="Original clip" playsinline muted preload="auto"></video>
+          </figure>
+          <figure class="result">
+            <figcaption>SAVE edit</figcaption>
+            <video id="edited" aria-label="Edited clip" playsinline muted preload="auto"></video>
+          </figure>
+        </div>
+
+        <div class="transport">
+          <button type="button" class="play" id="play" disabled>Play both</button>
+          <input type="range" id="timeline" aria-label="Seek both clips" min="0" max="1" step="0.01" value="0" disabled>
+          <output id="time" for="timeline">0.0 / 0.0 s</output>
+        </div>
+        <p id="status" class="status" role="status">Loading clips…</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell footer">
+    <p>Recorded results from the SAVE project gallery. Generate new edits in the local GPU playground.</p>
+    <a href="https://arxiv.org/abs/2305.18670">Read the paper ↗</a>
+  </footer>
+</body>
+</html>

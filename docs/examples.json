@@ -1,0 +1,128 @@
+{
+  "cases": [
+    {
+      "id": "jeep",
+      "title": "Jeep on a mountain road",
+      "source": "SAVE project gallery",
+      "poster": "media/jeep-poster.webp",
+      "edits": [
+        {
+          "label": "Beach drive",
+          "prompt": "A jeep car is moving on the beach",
+          "note": "Published SAVE result",
+          "views": [
+            {
+              "label": "Original viewpoint",
+              "before": "media/jeep-beach-before.mp4",
+              "after": "media/jeep-beach-after.mp4"
+            }
+          ]
+        },
+        {
+          "label": "Night drive",
+          "prompt": "A jeep car is moving on the road at night",
+          "note": "Published SAVE result",
+          "views": [
+            {
+              "label": "Original viewpoint",
+              "before": "media/jeep-night-before.mp4",
+              "after": "media/jeep-night-after.mp4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "puppy",
+      "title": "Puppy on the grass",
+      "source": "SAVE project gallery",
+      "poster": "media/puppy-poster.webp",
+      "edits": [
+        {
+          "label": "Fluffy puppy",
+          "prompt": "A fluffy dog is running on the grass",
+          "note": "Published SAVE result",
+          "views": [
+            {
+              "label": "Original viewpoint",
+              "before": "media/puppy-fluffy-before.mp4",
+              "after": "media/puppy-fluffy-after.mp4"
+            }
+          ]
+        },
+        {
+          "label": "Turn into a cat",
+          "prompt": "A cat is running on the grass",
+          "note": "Published SAVE result",
+          "views": [
+            {
+              "label": "Original viewpoint",
+              "before": "media/puppy-cat-before.mp4",
+              "after": "media/puppy-cat-after.mp4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rabbit",
+      "title": "Rabbit jumping",
+      "source": "SAVE project gallery",
+      "poster": "media/rabbit-poster.webp",
+      "edits": [
+        {
+          "label": "Origami rabbit",
+          "prompt": "An origami rabbit is jumping on the grass",
+          "note": "Published SAVE result",
+          "views": [
+            {
+              "label": "Original viewpoint",
+              "before": "media/rabbit-origami-before.mp4",
+              "after": "media/rabbit-origami-after.mp4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tiger",
+      "title": "Tiger in the forest",
+      "source": "SAVE project gallery",
+      "poster": "media/tiger-poster.webp",
+      "edits": [
+        {
+          "label": "Toy-brick tiger",
+          "prompt": "A Lego tiger is walking in the forest",
+          "note": "Published SAVE result",
+          "views": [
+            {
+              "label": "Original viewpoint",
+              "before": "media/tiger-brick-before.mp4",
+              "after": "media/tiger-brick-after.mp4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "penguin",
+      "title": "Penguin on the ice",
+      "source": "SAVE project gallery",
+      "poster": "media/penguin-poster.webp",
+      "edits": [
+        {
+          "label": "Crochet penguin",
+          "prompt": "A crochet penguin is running on the ice",
+          "note": "Published SAVE result",
+          "views": [
+            {
+              "label": "Original viewpoint",
+              "before": "media/penguin-crochet-before.mp4",
+              "after": "media/penguin-crochet-after.mp4"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

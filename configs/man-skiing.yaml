@@ -1,4 +1,4 @@
-pretrained_model_path: "/home/md760793/ECCV_2024/SAVE/ckpt/stable-diffusion-v1-5"
+pretrained_model_path: "stable-diffusion-v1-5/stable-diffusion-v1-5"
 output_dir: "./outputs/man-skiing"
 
 train_data:

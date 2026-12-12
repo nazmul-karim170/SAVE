@@ -5,6 +5,7 @@ import logging
 import inspect
 import math
 import os
+import re
 import time
 from typing import Dict, Optional, Tuple
 from omegaconf import OmegaConf
@@ -67,6 +68,7 @@ def main(
     use_8bit_adam: bool = False,
     enable_xformers_memory_efficient_attention: bool = True,
     seed: Optional[int] = None,
+    save_pipeline: bool = True,
 ):
     *_, config = inspect.getargvalues(inspect.currentframe())
 
@@ -378,7 +380,9 @@ def main(
                         for idx, prompt in enumerate(validation_data.prompts):
                             sample = validation_pipeline(prompt, generator=generator, latents=ddim_inv_latent,
                                                          **validation_data).videos
-                            save_videos_grid(sample, f"{output_dir}/samples/sample-{global_step}/{prompt}.gif")
+                            filename = re.sub(r"[\\/:\x00-\x1f]+", "-", prompt).strip(" .")
+                            filename = filename.encode("utf-8")[:180].decode("utf-8", errors="ignore") or f"edit-{idx + 1}"
+                            save_videos_grid(sample, f"{output_dir}/samples/sample-{global_step}/{filename}.gif")
                             samples.append(sample)
 
                         samples = torch.concat(samples)
@@ -397,7 +401,7 @@ def main(
 
     # Create the pipeline using the trained modules and save it.
     accelerator.wait_for_everyone()
-    if accelerator.is_main_process:
+    if accelerator.is_main_process and save_pipeline:
         unet = accelerator.unwrap_model(unet)
         pipeline = SAVEVideoPipeline.from_pretrained(
             pretrained_model_path,
@@ -411,8 +415,42 @@ def main(
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--config", type=str, default="./configs/man-skiing.yaml")
+    parser = argparse.ArgumentParser(description="Adapt SAVE to a source clip and generate text-guided edits.")
+    parser.add_argument("--config", default="./configs/man-skiing.yaml")
+    parser.add_argument("--video", help="source video path")
+    parser.add_argument("--source-caption", help="caption describing the original video")
+    parser.add_argument("--prompt", action="append", help="target text, repeat for more than one edit")
+    parser.add_argument("--model", help="Stable Diffusion v1.5 Diffusers model path or Hub ID")
+    parser.add_argument("--output", help="directory for generated clips and model")
+    parser.add_argument("--preset", choices=("paper", "preview"), default="paper")
+    parser.add_argument("--no-xformers", action="store_true", help="use the default attention implementation")
+    parser.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
+                        help="override an advanced configuration setting")
     args = parser.parse_args()
+    config = OmegaConf.load(args.config)
 
-    main(**OmegaConf.load(args.config))
+    if args.preset == "preview":
+        config = OmegaConf.merge(config, {
+            "max_train_steps": 60,
+            "save_pipeline": False,
+            "validation_steps": 60,
+            "enable_xformers_memory_efficient_attention": False,
+            "train_data": {"n_sample_frames": 8, "width": 256, "height": 256},
+            "validation_data": {
+                "video_length": 8, "width": 256, "height": 256,
+                "num_inference_steps": 20, "num_inv_steps": 20,
+            },
+        })
+    if args.video:
+        config.train_data.video_path = args.video
+    if args.source_caption:
+        config.train_data.prompt = args.source_caption
+    if args.prompt:
+        config.validation_data.prompts = args.prompt
+    if args.model:
+        config.pretrained_model_path = args.model
+    if args.output:
+        config.output_dir = args.output
+    if args.no_xformers:
+        config.enable_xformers_memory_efficient_attention = False
+    main(**OmegaConf.merge(config, OmegaConf.from_dotlist(args.set)))
