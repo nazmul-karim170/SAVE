@@ -2,7 +2,7 @@
 
 **Edit a video with a text prompt. Start with Qwen-Image 2.1 or FLUX.2 Klein, or reproduce the paper's spectral adaptation pipeline.**
 
-[Watch the interactive examples](https://nazmul-karim170.github.io/SAVE/) · [Run a video edit](#run-a-video-edit) · [Reproduce the paper](#reproduce-the-paper-method) · [Read the paper](https://arxiv.org/abs/2305.18670)
+[Watch the interactive examples](https://nazmul-karim170.github.io/SAVE/) · [Industry applications](#industry-applications) · [Run a video edit](#run-a-video-edit) · [Reproduce the paper](#reproduce-the-paper-method) · [Read the paper](https://arxiv.org/abs/2305.18670)
 
 [![Four matched samples of the original white Jeep and the Jeep repainted yellow with the modern Qwen editor](docs/assets/jeep-qwen-frames.webp)](https://nazmul-karim170.github.io/SAVE/)
 
@@ -15,6 +15,18 @@
 | Paper pipeline | [Stable Diffusion v1.5](https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5), CreativeML Open RAIL-M | Fits spectral shifts to the source clip | GIF previews and adapted pipeline with the `paper` preset |
 
 The browser showcase plays the recorded Qwen repaint and seven published SAVE examples across five clips. The [local playground](#local-gpu-playground) runs new prompts and accepts video uploads.
+
+## Industry applications
+
+SAVE takes an existing clip and a text instruction and returns an edited clip for review. The examples below show three workflows that start with footage from a single camera.
+
+| Workflow | What a team could try | Demo |
+| --- | --- | --- |
+| Product marketing and e-commerce | Preview a color variant on a moving product with the same source shot and camera motion. | [Yellow Jeep before and after](https://nazmul-karim170.github.io/SAVE/media/qwen-jeep-comparison.mp4) |
+| Advertising and film previsualization | Test an alternate time of day or setting on a reference shot during creative review. | [Daytime source](https://nazmul-karim170.github.io/SAVE/media/jeep-night-before.mp4) · [Night concept](https://nazmul-karim170.github.io/SAVE/media/jeep-night-after.mp4) |
+| Entertainment and social content | Turn a short wildlife or action clip into a stylized version and review whether the motion still reads clearly. | [Original tiger](https://nazmul-karim170.github.io/SAVE/media/tiger-brick-before.mp4) · [Toy-brick version](https://nazmul-karim170.github.io/SAVE/media/tiger-brick-after.mp4) |
+
+SAVE includes a [FLUX.2 Klein 4B option](#2-download-the-base-weights) with Apache-2.0 weights. The Qwen-Image 2.1 checkpoint requires a separate license for commercial use. [FLUX.2 Klein model card](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) · [Qwen license](https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE)
 
 ## Run a video edit
 
