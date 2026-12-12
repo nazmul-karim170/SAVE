@@ -1,0 +1,11 @@
+accelerate>=1.13,<2
+diffusers==0.43.0
+huggingface-hub>=2.4,<3
+imageio>=2.31,<3
+imageio-ffmpeg>=0.5,<1
+numpy>=1.26,<3
+opencv-python-headless>=4.10,<5
+pillow>=10,<13
+safetensors>=0.5,<1
+sentencepiece>=0.2,<1
+transformers==5.27.1

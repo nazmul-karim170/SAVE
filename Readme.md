@@ -11,9 +11,9 @@
 
 *Original on the left. SAVE edit on the right. [Watch the MP4](https://nazmul-karim170.github.io/SAVE/media/comparison.mp4).*
 
-SAVE adapts a pretrained image diffusion model to a source video by learning
-spectral shifts in attention projections. It uses DDIM inversion of the
-source video and samples the edit using a target text prompt.
+The SAVE paper adapts a pretrained image diffusion model to a source video
+by learning spectral shifts in attention projections. The paper pipeline
+uses DDIM inversion before sampling an edit from the target prompt.
 
 ## Try the examples
 
@@ -31,38 +31,47 @@ Compare the original and edited clips on a shared timeline.
 
 ## Generate an edit
 
-### Install SAVE
+### Install the modern editor
 
-Use Python 3.10 on a CUDA workstation. The commands below use the save
-environment's PyTorch 2.1.2 and CUDA 11.8 wheels.
+The current playground defaults to [Qwen-Image 2.1](https://huggingface.co/Qwen/Qwen-Image-2.1).
+It conditions new frames on an edited reference from the same shot and uses
+motion-aligned blending where the source frames agree. The default preview
+keeps the model weights frozen.
+
+Use Python 3.11 or 3.12 and install a PyTorch build compatible with your
+CUDA driver. For example, with a CUDA 12.8-capable driver:
 
 ```bash
 git clone https://github.com/nazmul-karim170/SAVE.git
 cd SAVE
-conda create -y -n save python=3.10
-conda activate save
-python -m pip install torch==2.1.2 torchvision==0.16.2 --index-url https://download.pytorch.org/whl/cu118
-python -m pip install -r requirements.txt
+python3.12 -m venv .save-modern
+source .save-modern/bin/activate
+python -m pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cu128
+python -m pip install -r requirements-modern.txt
 ```
 
-### Preview a bundled clip
+### Edit a bundled clip or your own video
 
 ```bash
-python Edit_Video_SAVE.py --config configs/car-turn.yaml --preset preview \
-  --prompt "a jeep car is moving on the beach" --output runs/jeep-preview
+python -m modern_save --video data/car-turn.mp4 \
+  --prompt "Move the jeep to a coastal road. Keep its movement and camera angle." \
+  --out runs/jeep-modern.mp4
 ```
 
-The preview uses 8 frames at 256×256 and a shortened adaptation schedule.
-Find the generated video previews under `runs/jeep-preview/samples/`.
-The default Stable Diffusion v1.5 Diffusers weights are downloaded on first
-use. Use `--model /path/to/checkpoint` for a local copy.
+Qwen downloads approximately 33 GB of model weights on first use. The CUDA
+path offloads inactive components to host memory by default. Use
+`--model /path/to/checkpoint` for a downloaded copy, and `--max-frames` and
+`--stride` to set how much of the clip to process. The output is a silent
+MP4. [Qwen's research license](https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE)
+limits use to non-commercial research and evaluation. For Apache-licensed
+weights, use `--editor flux-klein` to select
+[FLUX.2 Klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B).
 
-To edit another clip, add `--video /path/to/clip.mp4` and
-`--source-caption "a description of the original clip"`. Repeat `--prompt`
-for more than one target edit. Use the default `paper` preset for the
-legacy configuration. If using that preset, install
-`xformers==0.0.23.post1` for the matching CUDA build or use `--no-xformers`
-if its attention kernel is incompatible with your GPU or input dimensions.
+For the experimental Qwen spectral variant, add
+`--spectral-steps 4 --source-caption "a jeep car is moving on the road"`.
+It fits low-rank shifts to selected query projections using Qwen's own
+flow-matching objective. Its quality and temporal-consistency trade-offs
+need evaluation on a matched video benchmark.
 
 ### Launch the local GPU playground
 
@@ -73,9 +82,29 @@ python -m venv .playground-env
 .playground-env/bin/python playground.py --backend-python "$SAVE_PYTHON"
 ```
 
-Open `http://127.0.0.1:7861`. Select a bundled video or upload your own, enter
-a source caption, and choose or type the target prompt. The local playground
-uses the preview preset and writes each job to `runs/playground/`.
+Open `http://127.0.0.1:7861`. Choose Qwen-Image 2.1 or FLUX.2 Klein, select a
+bundled video or upload your own, and enter the target prompt. Each job writes
+its preview and log to `runs/playground/`.
+
+### Reproduce the original SAVE method
+
+The paper and the published example clips use the Stable Diffusion v1.5
+implementation. Run it in a separate Python 3.10 environment so its legacy
+Diffusers dependencies remain isolated.
+
+```bash
+conda create -y -n save-paper python=3.10
+conda activate save-paper
+python -m pip install torch==2.1.2 torchvision==0.16.2 --index-url https://download.pytorch.org/whl/cu118
+python -m pip install -r requirements.txt
+python Edit_Video_SAVE.py --config configs/car-turn.yaml --preset preview \
+  --prompt "a jeep car is moving on the beach" --output runs/jeep-paper-preview
+```
+
+The default `paper` preset retains the original configuration.
+Install compatible xFormers for that preset or pass `--no-xformers`.
+The `preview` preset uses eight frames at 256×256 and a shorter schedule.
+The historical runner also accepts `--video`, `--source-caption`, and `--model`.
 
 ## How SAVE works
 
