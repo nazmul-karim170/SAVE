@@ -9,16 +9,22 @@ from tempfile import mkdtemp
 ROOT = Path(__file__).resolve().parent
 CLIPS = {
     "Jeep": ("car-turn.mp4", (
-        "a jeep car is moving on the beach", "a jeep car is moving on the snow",
-        "a jeep car is moving on the road, cartoon style", "a sports car is moving on the road",
+        "Move the jeep onto a beach road while keeping the camera angle.",
+        "Cover the roadside in snow and keep the jeep in motion.",
+        "Render the scene as a cartoon, keeping the original composition.",
+        "Replace the jeep with a sports car that follows the same path.",
     )),
     "Skier": ("man-skiing.mp4", (
-        "a man, wearing pink clothes, is skiing at sunset", "a skier is skiing in a snowstorm",
-        "a skier is skiing in a watercolor painting", "a person in a blue coat is skiing",
+        "Dress the skier in pink and change the lighting to sunset.",
+        "Add a snowstorm while keeping the skier and camera angle unchanged.",
+        "Render the skiing scene as a watercolor painting.",
+        "Change the skier's coat to blue.",
     )),
     "Surfer": ("man-surfing_new.mp4", (
-        "a surfer is riding a wave at sunset", "a surfer is riding a blue wave",
-        "a surfer is riding a wave, watercolor style", "a person in a red shirt is surfing",
+        "Change the lighting to sunset, keeping the surfer and the wave.",
+        "Make the wave a deep turquoise.",
+        "Render the surfing scene as a watercolor painting.",
+        "Change the surfer's shirt to red.",
     )),
 }
 

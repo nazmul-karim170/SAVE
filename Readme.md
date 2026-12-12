@@ -7,9 +7,9 @@
   <a href="#generate-an-edit">Generate an edit</a>
 </p>
 
-[![Animated comparison of an original jeep on a mountain road and SAVE's edited beach scene](docs/media/comparison.gif)](https://nazmul-karim170.github.io/SAVE/)
+[![Animated comparison of a white jeep and the same jeep repainted yellow by SAVE with Qwen-Image 2.1](docs/media/qwen-jeep-comparison.gif)](https://nazmul-karim170.github.io/SAVE/)
 
-*Original on the left. SAVE edit on the right. [Watch the MP4](https://nazmul-karim170.github.io/SAVE/media/comparison.mp4).*
+*Original on the left. Qwen-Image 2.1 edit on the right. [Watch the MP4](https://nazmul-karim170.github.io/SAVE/media/qwen-jeep-comparison.mp4).*
 
 The SAVE paper adapts a pretrained image diffusion model to a source video
 by learning spectral shifts in attention projections. The paper pipeline
@@ -18,12 +18,12 @@ uses DDIM inversion before sampling an edit from the target prompt.
 ## Try the examples
 
 The [browser playground](https://nazmul-karim170.github.io/SAVE/) contains
-five examples and seven prompt choices from the authors' published gallery.
+five examples with eight prompt choices, including a new Qwen-Image 2.1 edit and seven results from the authors' published gallery.
 Compare the original and edited clips on a shared timeline.
 
 | Scene | Recorded edits |
 | --- | --- |
-| Jeep on a mountain road | Beach drive, night drive |
+| Jeep on a mountain road | Yellow jeep (Qwen-Image 2.1), beach drive, night drive |
 | Puppy on the grass | Fluffy puppy, turn into a cat |
 | Rabbit jumping | Origami rabbit |
 | Tiger in the forest | Toy-brick tiger |

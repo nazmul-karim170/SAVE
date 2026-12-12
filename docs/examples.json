@@ -4,8 +4,20 @@
       "id": "jeep",
       "title": "Jeep on a mountain road",
       "source": "SAVE project gallery",
-      "poster": "media/jeep-poster.webp",
+      "poster": "media/jeep-qwen-poster.webp",
       "edits": [
+        {
+          "label": "Yellow jeep · Qwen 2.1",
+          "prompt": "Repaint only the white jeep bright sunflower yellow, keep all the windows and tires realistic, and preserve the original scene and movement.",
+          "note": "Recorded Qwen-Image 2.1 run · 4 sampled frames · 16 denoising steps",
+          "views": [
+            {
+              "label": "Original viewpoint",
+              "before": "media/jeep-qwen-before.mp4",
+              "after": "media/jeep-qwen-after.mp4"
+            }
+          ]
+        },
         {
           "label": "Beach drive",
           "prompt": "A jeep car is moving on the beach",
