@@ -3,3 +3,5 @@ __pycache__/
 runs/
 .playground-env/
 .save-modern/
+
+weights/
